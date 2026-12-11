@@ -155,11 +155,7 @@ def load_integrated_data():
 
 @st.cache_data
 def get_aceh_polygons():
-    """
-    1. Membaca file lokal 'aceh_kabupaten.geojson' jika sudah di-upload ke GitHub.
-    2. Jika belum ada file lokal, otomatis membangun poligon administratif 23 Kab/Kota Aceh
-       secara offline agar peta poligon berwarna selalu tampil tanpa error jaringan.
-    """
+    """Membaca file lokal 'aceh_kabupaten.geojson' dari repository GitHub."""
     if os.path.exists("aceh_kabupaten.geojson"):
         with open("aceh_kabupaten.geojson", "r", encoding="utf-8") as f:
             geo = json.load(f)
@@ -172,12 +168,12 @@ def get_aceh_polygons():
                     if any(val == item[2] for item in KABUPATEN_ACEH_MASTER):
                         feat["properties"]["Kab_Geo"] = val
                         break
-            return geo, "GeoJSON Administratif Resmi (Lokal)"
+            return geo, "GeoJSON Administratif Resmi Aceh (23 Kab/Kota)"
 
-    # Pembangkit poligon wilayah 23 Kabupaten/Kota Aceh bawaan (100% offline & bebas error)
+    # Fallback offline jika file lokal belum ditemukan
     features = []
     angles = np.linspace(0, 2 * np.pi, 9)[:-1]
-    for idx, (kab, kode_bps, kab_geo, _, _, lat, lon, d_lat, d_lon) in enumerate(KABUPATEN_ACEH_MASTER):
+    for kab, kode_bps, kab_geo, _, _, lat, lon, d_lat, d_lon in KABUPATEN_ACEH_MASTER:
         rng = np.random.RandomState(int(kode_bps))
         coords = []
         for ang in angles:
@@ -185,22 +181,15 @@ def get_aceh_polygons():
             p_lon = round(lon + (d_lon * jitter * np.cos(ang)), 4)
             p_lat = round(lat + (d_lat * jitter * np.sin(ang)), 4)
             coords.append([p_lon, p_lat])
-        coords.append(coords[0])  # Tutup cincin poligon
+        coords.append(coords[0])
 
         features.append({
             "type": "Feature",
-            "properties": {
-                "Kab_Geo": kab_geo,
-                "Kabupaten_Kota": kab,
-                "Kode_BPS": kode_bps
-            },
-            "geometry": {
-                "type": "Polygon",
-                "coordinates": [coords]
-            }
+            "properties": {"Kab_Geo": kab_geo, "Kabupaten_Kota": kab, "Kode_BPS": kode_bps},
+            "geometry": {"type": "Polygon", "coordinates": [coords]}
         })
 
-    return {"type": "FeatureCollection", "features": features}, "Poligon Zonasi 23 Kab/Kota Aceh"
+    return {"type": "FeatureCollection", "features": features}, "Poligon Zonasi Aceh"
 
 df = load_integrated_data()
 aceh_geojson, sumber_peta = get_aceh_polygons()
@@ -295,7 +284,7 @@ with tab1:
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # PETA POLIGON BATAS WILAYAH ACEH & 23 KABUPATEN/KOTA
+    # PETA POLIGON BATAS WILAYAH ACEH & 23 KABUPATEN/KOTA (KONTRAS LEMBUT)
     st.subheader("🗺️ Peta Poligon Batas Wilayah Kabupaten/Kota Provinsi Aceh")
     col_map1, col_map2, col_map3 = st.columns([1.2, 1.2, 1.4])
 
@@ -304,7 +293,7 @@ with tab1:
             "Indikator Pewarnaan Poligon:",
             ["Kabupaten_Kota", "Produktivitas_Ku_Ha", "Luas_Baku_Sawah_Ha", "Produksi_Padi_Ton", "Indeks_Pertanaman"],
             format_func=lambda x: {
-                "Kabupaten_Kota": "Warna Khas Tiap Kabupaten (Batas Wilayah)",
+                "Kabupaten_Kota": "Warna Pastel Tiap Kabupaten (Batas Wilayah)",
                 "Produktivitas_Ku_Ha": "Produktivitas Padi (Ku/Ha)",
                 "Luas_Baku_Sawah_Ha": "Luas Baku Sawah (Ha)",
                 "Produksi_Padi_Ton": "Total Produksi Padi (Ton)",
@@ -313,26 +302,29 @@ with tab1:
         )
     with col_map2:
         skema_warna = st.selectbox(
-            "Palet Warna Gradasi:",
-            ["YlGnBu", "Viridis", "YlGn", "RdYlGn", "Turbo"],
+            "Nuansa Warna Lembut:",
+            ["Greens", "YlGn", "Blues", "Teal", "Mint"],
             format_func=lambda w: {
-                "YlGnBu": "Kuning - Hijau - Biru (Kontras)",
-                "Viridis": "Ungu - Tosca - Kuning (Modern)",
-                "YlGn": "Hijau Agraris (Kuning ke Hijau Tua)",
-                "RdYlGn": "Merah - Kuning - Hijau (Status)",
-                "Turbo": "Spektrum Pelangi Penuh"
+                "Greens": "Hijau Lembut (Soft Green)",
+                "YlGn": "Kuning Muda - Hijau Pastel",
+                "Blues": "Biru Langit Lembut (Soft Blue)",
+                "Teal": "Tosca Lembut (Soft Teal)",
+                "Mint": "Hijau Mint Natural"
             }[w]
         )
     with col_map3:
         st.caption(
             f"Layer aktif: **{sumber_peta}** | Tahun **{rentang_tahun[1]}**. "
-            "Garis batas tegas memisahkan tiap poligon kabupaten/kota di Provinsi Aceh."
+            "Menggunakan palet pastel & opasitas rendah agar nyaman dilihat."
         )
 
     df_peta = df_filtered[df_filtered["Tahun"] == rentang_tahun[1]].copy()
     center_lat = df_peta["Latitude"].mean()
     center_lon = df_peta["Longitude"].mean()
     zoom_level = 6.7 if pilih_kab == "Seluruh Aceh (23 Kab/Kota)" else 8.6
+
+    # Palet pastel lembut (rendah kontras) untuk membedakan 23 kabupaten/kota
+    palet_pastel_23 = px.colors.qualitative.Pastel + px.colors.qualitative.Set3
 
     if indikator_peta == "Kabupaten_Kota":
         fig_map = px.choropleth_map(
@@ -350,11 +342,11 @@ with tab1:
                 "Indeks_Pertanaman": ":.2f",
                 "Curah_Hujan_mm": ":.0f"
             },
-            color_discrete_sequence=px.colors.qualitative.Alphabet + px.colors.qualitative.Dark24,
+            color_discrete_sequence=palet_pastel_23,
             map_style="carto-positron",
             zoom=zoom_level,
             center={"lat": center_lat, "lon": center_lon},
-            opacity=0.82
+            opacity=0.58
         )
     else:
         fig_map = px.choropleth_map(
@@ -376,7 +368,7 @@ with tab1:
             map_style="carto-positron",
             zoom=zoom_level,
             center={"lat": center_lat, "lon": center_lon},
-            opacity=0.82,
+            opacity=0.58,
             labels={
                 "Luas_Baku_Sawah_Ha": "Luas Sawah (Ha)",
                 "Produksi_Padi_Ton": "Produksi (Ton)",
@@ -386,10 +378,10 @@ with tab1:
             }
         )
 
-    # Garis batas tegas antar poligon kabupaten/kota di Provinsi Aceh
+    # Garis batas abu-abu lembut antar poligon kabupaten/kota
     fig_map.update_traces(
-        marker_line_width=2.0,
-        marker_line_color="#0F172A"
+        marker_line_width=1.1,
+        marker_line_color="#64748B"
     )
     fig_map.update_layout(
         margin={"r": 0, "t": 10, "l": 0, "b": 0},
