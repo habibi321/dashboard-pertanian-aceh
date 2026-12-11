@@ -256,35 +256,35 @@ with tab1:
     center_lon = df_peta["Longitude"].mean()
     zoom_level = 6.7 if pilih_kab == "Seluruh Aceh (23 Kab/Kota)" else 8.8
 
-    fig_map = px.scatter_mapbox(
-        df_peta,
-        lat="Latitude",
-        lon="Longitude",
-        size="Luas_Baku_Sawah_Ha",
-        color="Produktivitas_Ku_Ha",
-        hover_name="Kabupaten_Kota",
-        hover_data={
-            "Latitude": False,
-            "Longitude": False,
-            "Luas_Baku_Sawah_Ha": ":,.0f",
-            "Produksi_Padi_Ton": ":,.0f",
-            "Produktivitas_Ku_Ha": ":.2f",
-            "Indeks_Pertanaman": ":.2f",
-            "Curah_Hujan_mm": ":.0f"
-        },
-        color_continuous_scale="YlGn",
-        size_max=34,
-        zoom=zoom_level,
-        center={"lat": center_lat, "lon": center_lon},
-        mapbox_style="carto-positron",
-        labels={
-            "Luas_Baku_Sawah_Ha": "Luas Sawah (Ha)",
-            "Produksi_Padi_Ton": "Produksi (Ton)",
-            "Produktivitas_Ku_Ha": "Produktivitas (Ku/Ha)",
-            "Indeks_Pertanaman": "Indeks Tanam (IP)",
-            "Curah_Hujan_mm": "Curah Hujan (mm)"
-        }
-    )
+   fig_map = px.scatter_map(
+    df_peta,
+    lat="Latitude",
+    lon="Longitude",
+    size="Luas_Baku_Sawah_Ha",
+    color="Produktivitas_Ku_Ha",
+    hover_name="Kabupaten_Kota",
+    hover_data={
+        "Latitude": False,
+        "Longitude": False,
+        "Luas_Baku_Sawah_Ha": ":,.0f",
+        "Produksi_Padi_Ton": ":,.0f",
+        "Produktivitas_Ku_Ha": ":.2f",
+        "Indeks_Pertanaman": ":.2f",
+        "Curah_Hujan_mm": ":.0f"
+    },
+    color_continuous_scale="YlGn",
+    size_max=34,
+    zoom=zoom_level,
+    center={"lat": center_lat, "lon": center_lon},
+    map_style="carto-positron",
+    labels={
+        "Luas_Baku_Sawah_Ha": "Luas Sawah (Ha)",
+        "Produksi_Padi_Ton": "Produksi (Ton)",
+        "Produktivitas_Ku_Ha": "Produktivitas (Ku/Ha)",
+        "Indeks_Pertanaman": "Indeks Tanam (IP)",
+        "Curah_Hujan_mm": "Curah Hujan (mm)"
+    }
+)
     fig_map.update_layout(
         margin={"r": 0, "t": 10, "l": 0, "b": 0},
         height=440,
