@@ -10,7 +10,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
 
 # ==============================================================================
-# KONFIGURASI HALAMAN & CUSTOM CSS (MODERN EXECUTIVE UI)
+# KONFIGURASI HALAMAN & TEMA AGRITECH MODERN (RESPONSIVE UI)
 # ==============================================================================
 st.set_page_config(
     page_title="BI Ketahanan Pangan Aceh - Habibi",
@@ -21,57 +21,166 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .main {
-        background-color: #F8FAFC;
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
+
+    /* Latar Utama Soft Sage & Kartu Putih Bersih */
+    .stApp {
+        background-color: #F4F7F5;
+    }
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+        padding-left: clamp(1rem, 2.5vw, 2.5rem);
+        padding-right: clamp(1rem, 2.5vw, 2.5rem);
+        max-width: 1440px;
+    }
+
+    /* Sidebar Styling */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0D3B26 0%, #14532D 100%);
+        border-right: 1px solid #1E6B43;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #ECFDF5 !important;
+    }
+    section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] > div {
+        background-color: rgba(255, 255, 255, 0.12) !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        border-radius: 10px;
+    }
+    section[data-testid="stSidebar"] .stAlert {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 10px;
+    }
+
+    /* Hero Banner Responsif */
     .hero-banner {
-        background: linear-gradient(135deg, #14532D 0%, #166534 55%, #15803D 100%);
-        padding: 1.8rem 2rem;
-        border-radius: 14px;
-        color: white;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 6px 18px rgba(20, 83, 45, 0.18);
+        background: linear-gradient(125deg, #0D3B26 0%, #155E3B 50%, #1E7E4E 100%);
+        padding: clamp(1.3rem, 2.5vw, 2rem) clamp(1.4rem, 3vw, 2.2rem);
+        border-radius: 16px;
+        color: #FFFFFF;
+        margin-bottom: 1.4rem;
+        box-shadow: 0 10px 25px -5px rgba(13, 59, 38, 0.22);
+        border-bottom: 4px solid #F59E0B;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-badge {
+        display: inline-block;
+        background: rgba(245, 158, 11, 0.2);
+        border: 1px solid rgba(245, 158, 11, 0.55);
+        color: #FDE68A;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 0.6rem;
+        text-transform: uppercase;
     }
     .hero-banner h1 {
         color: #FFFFFF;
-        font-size: 1.85rem;
-        margin-bottom: 0.3rem;
-        font-weight: 700;
+        font-size: clamp(1.35rem, 2.4vw, 1.95rem);
+        line-height: 1.25;
+        margin: 0 0 0.4rem 0;
+        font-weight: 800;
     }
     .hero-banner p {
-        color: #DCFCE7;
-        font-size: 0.98rem;
+        color: #D1FAE5;
+        font-size: clamp(0.86rem, 1.1vw, 0.98rem);
         margin: 0;
+        line-height: 1.5;
     }
+
+    /* Kartu Metrik KPI Modern */
     div[data-testid="stMetric"] {
-        background-color: #FFFFFF;
+        background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-left: 5px solid #16A34A;
+        border-top: 4px solid #16A34A;
         padding: 16px 18px;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    div[data-testid="stMetric"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
     }
     div[data-testid="stMetricLabel"] {
-        font-weight: 600;
-        color: #475569;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        color: #64748B !important;
     }
+    div[data-testid="stMetricValue"] {
+        font-size: clamp(1.35rem, 1.9vw, 1.75rem) !important;
+        font-weight: 800 !important;
+        color: #0F172A !important;
+    }
+
+    /* Container Section Card */
+    .section-card {
+        background: #FFFFFF;
+        padding: 1.25rem 1.4rem;
+        border-radius: 16px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        margin-bottom: 1.2rem;
+    }
+    .section-title {
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: #0D3B26;
+        margin-bottom: 0.2rem;
+    }
+    .section-subtitle {
+        font-size: 0.86rem;
+        color: #64748B;
+        margin-bottom: 0.8rem;
+    }
+
+    /* Navigasi Tabs Responsif */
     .stTabs [data-baseweb="tab-list"] {
         gap: 8px;
         background-color: #FFFFFF;
         padding: 6px;
         border-radius: 12px;
         border: 1px solid #E2E8F0;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        flex-wrap: wrap;
     }
     .stTabs [data-baseweb="tab"] {
-        height: 44px;
-        border-radius: 8px;
+        height: 42px;
+        border-radius: 9px;
         font-weight: 600;
-        color: #334155;
-        padding: 0 18px;
+        font-size: 0.88rem;
+        color: #475569;
+        padding: 0 16px;
+        transition: all 0.2s ease;
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        background-color: #F0FDF4;
+        color: #15803D;
     }
     .stTabs [aria-selected="true"] {
-        background-color: #166534 !important;
+        background: linear-gradient(135deg, #15803D 0%, #0D3B26 100%) !important;
         color: #FFFFFF !important;
+        box-shadow: 0 3px 8px rgba(21, 128, 61, 0.25);
+    }
+
+    /* Responsif Layar Kecil / Mobile */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-left: 0.8rem;
+            padding-right: 0.8rem;
+        }
+        div[data-testid="stMetric"] {
+            padding: 12px 14px;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -170,7 +279,6 @@ def get_aceh_polygons():
                         break
             return geo, "GeoJSON Administratif Resmi Aceh (23 Kab/Kota)"
 
-    # Fallback offline jika file lokal belum ditemukan
     features = []
     angles = np.linspace(0, 2 * np.pi, 9)[:-1]
     for kab, kode_bps, kab_geo, _, _, lat, lon, d_lat, d_lon in KABUPATEN_ACEH_MASTER:
@@ -199,24 +307,26 @@ aceh_geojson, sumber_peta = get_aceh_polygons()
 # ==============================================================================
 with st.sidebar:
     st.markdown("## 🌾 BI Pertanian Aceh")
-    st.caption("Sistem Pendukung Keputusan Ketahanan Pangan")
+    st.caption("Executive Decision Support System")
     st.markdown("---")
 
     st.markdown("### 🔍 Filter Multidimensi (OLAP)")
     semua_kab = ["Seluruh Aceh (23 Kab/Kota)"] + sorted(df["Kabupaten_Kota"].unique().tolist())
-    pilih_kab = st.selectbox("Pilih Wilayah Administrasi:", semua_kab)
+    pilih_kab = st.selectbox("Wilayah Administrasi:", semua_kab)
 
     tahun_min, tahun_max = int(df["Tahun"].min()), int(df["Tahun"].max())
     rentang_tahun = st.slider("Rentang Tahun Analisis:", tahun_min, tahun_max, (tahun_min, tahun_max))
 
     st.markdown("---")
-    st.markdown("### 🗂️ Integrasi Data Warehouse")
+    st.markdown("### 🗂️ Sumber Data Warehouse")
     st.info(
         "• **BPS Prov. Aceh:** Luas Panen, Produksi, & Produktivitas\n"
         "• **SIMOTANDI:** Luas Baku Sawah & Indeks Pertanaman (IP)\n"
-        "• **BMKG Aceh:** Curah Hujan & Suhu Rata-rata"
+        "• **BMKG Aceh:** Curah Hujan & Suhu Rata-rata\n"
+        "• **Spasial:** Batas 23 Kab/Kota Aceh"
     )
-    st.caption("Dikembangkan oleh: **Habibi** | MK: Kecerdasan & Analisa Bisnis")
+    st.markdown("---")
+    st.caption("Dikembangkan oleh **Habibi**\nMK: Kecerdasan & Analisa Bisnis")
 
 df_filtered = df[(df["Tahun"] >= rentang_tahun[0]) & (df["Tahun"] <= rentang_tahun[1])]
 if pilih_kab != "Seluruh Aceh (23 Kab/Kota)":
@@ -227,8 +337,9 @@ if pilih_kab != "Seluruh Aceh (23 Kab/Kota)":
 # ==============================================================================
 st.markdown(f"""
 <div class="hero-banner">
-    <h1>🌾 Dashboard Analitik Ketahanan Pangan & Lahan Sawah Aceh</h1>
-    <p>Analisis Perubahan Luas Lahan Sawah & Prediksi Produktivitas Pertanian | Wilayah: <b>{pilih_kab}</b> ({rentang_tahun[0]} – {rentang_tahun[1]})</p>
+    <div class="hero-badge">Business Intelligence & Analytics • Provinsi Aceh</div>
+    <h1>🌾 Dashboard Ketahanan Pangan & Lahan Sawah Aceh</h1>
+    <p>Pemantauan Alih Fungsi Lahan Sawah, Analisis Iklim & Prediksi Produktivitas Padi | Wilayah: <b>{pilih_kab}</b> ({rentang_tahun[0]} – {rentang_tahun[1]})</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -284,10 +395,15 @@ with tab1:
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # PETA POLIGON BATAS WILAYAH ACEH & 23 KABUPATEN/KOTA (KONTRAS LEMBUT)
-    st.subheader("🗺️ Peta Poligon Batas Wilayah Kabupaten/Kota Provinsi Aceh")
-    col_map1, col_map2, col_map3 = st.columns([1.2, 1.2, 1.4])
+    # KARTU PETA POLIGON SPASIAL ACEH
+    st.markdown(f"""
+    <div class="section-card">
+        <div class="section-title">🗺️ Peta Spasial Batas Wilayah Kabupaten/Kota Provinsi Aceh</div>
+        <div class="section-subtitle">Visualisasi poligon batas administratif ({sumber_peta}) tahun <b>{rentang_tahun[1]}</b> dengan pewarnaan lembut.</div>
+    </div>
+    """, unsafe_allow_html=True)
 
+    col_map1, col_map2 = st.columns(2)
     with col_map1:
         indikator_peta = st.selectbox(
             "Indikator Pewarnaan Poligon:",
@@ -302,28 +418,25 @@ with tab1:
         )
     with col_map2:
         skema_warna = st.selectbox(
-            "Nuansa Warna Lembut:",
+            "Nuansa Warna Gradasi:",
             ["Greens", "YlGn", "Blues", "Teal", "Mint"],
             format_func=lambda w: {
-                "Greens": "Hijau Lembut (Soft Green)",
+                "Greens": "Hijau Zamrud Lembut (Soft Emerald)",
                 "YlGn": "Kuning Muda - Hijau Pastel",
                 "Blues": "Biru Langit Lembut (Soft Blue)",
                 "Teal": "Tosca Lembut (Soft Teal)",
                 "Mint": "Hijau Mint Natural"
             }[w]
         )
-    with col_map3:
-        st.caption(
-            f"Layer aktif: **{sumber_peta}** | Tahun **{rentang_tahun[1]}**. "
-            "Menggunakan palet pastel & opasitas rendah agar nyaman dilihat."
-        )
 
     df_peta = df_filtered[df_filtered["Tahun"] == rentang_tahun[1]].copy()
-    center_lat = df_peta["Latitude"].mean()
-    center_lon = df_peta["Longitude"].mean()
-    zoom_level = 6.7 if pilih_kab == "Seluruh Aceh (23 Kab/Kota)" else 8.6
+    if pilih_kab == "Seluruh Aceh (23 Kab/Kota)":
+        center_lat, center_lon, zoom_level = 4.35, 96.75, 6.9
+    else:
+        center_lat = df_peta["Latitude"].mean()
+        center_lon = df_peta["Longitude"].mean()
+        zoom_level = 8.6
 
-    # Palet pastel lembut (rendah kontras) untuk membedakan 23 kabupaten/kota
     palet_pastel_23 = px.colors.qualitative.Pastel + px.colors.qualitative.Set3
 
     if indikator_peta == "Kabupaten_Kota":
@@ -346,7 +459,7 @@ with tab1:
             map_style="carto-positron",
             zoom=zoom_level,
             center={"lat": center_lat, "lon": center_lon},
-            opacity=0.58
+            opacity=0.60
         )
     else:
         fig_map = px.choropleth_map(
@@ -368,7 +481,7 @@ with tab1:
             map_style="carto-positron",
             zoom=zoom_level,
             center={"lat": center_lat, "lon": center_lon},
-            opacity=0.58,
+            opacity=0.60,
             labels={
                 "Luas_Baku_Sawah_Ha": "Luas Sawah (Ha)",
                 "Produksi_Padi_Ton": "Produksi (Ton)",
@@ -378,19 +491,26 @@ with tab1:
             }
         )
 
-    # Garis batas abu-abu lembut antar poligon kabupaten/kota
     fig_map.update_traces(
         marker_line_width=1.1,
         marker_line_color="#64748B"
     )
     fig_map.update_layout(
-        margin={"r": 0, "t": 10, "l": 0, "b": 0},
-        height=500
+        margin={"r": 0, "t": 8, "l": 0, "b": 0},
+        height=490,
+        paper_bgcolor="rgba(0,0,0,0)",
+        legend=dict(
+            title_text="Kabupaten/Kota",
+            font=dict(size=11),
+            bgcolor="rgba(255,255,255,0.88)",
+            bordercolor="#E2E8F0",
+            borderwidth=1
+        )
     )
     st.plotly_chart(fig_map, use_container_width=True)
 
     st.markdown("---")
-    col_g1, col_g2 = st.columns([1.3, 1])
+    col_g1, col_g2 = st.columns([1.25, 1])
 
     with col_g1:
         fig_trend = go.Figure()
@@ -398,8 +518,10 @@ with tab1:
             x=df_tahunan["Tahun"],
             y=df_tahunan["Luas_Baku_Sawah_Ha"],
             name="Luas Baku Sawah (Ha)",
-            marker_color="#16A34A",
-            opacity=0.8
+            marker_color="#198754",
+            marker_line_color="#0D3B26",
+            marker_line_width=0.8,
+            opacity=0.85
         ))
         fig_trend.add_trace(go.Scatter(
             x=df_tahunan["Tahun"],
@@ -408,15 +530,17 @@ with tab1:
             yaxis="y2",
             mode="lines+markers",
             line=dict(color="#D97706", width=3.5),
-            marker=dict(size=8)
+            marker=dict(size=9, color="#F59E0B", line=dict(width=1.5, color="#FFFFFF"))
         ))
         fig_trend.update_layout(
-            title="Tren Perubahan Luas Sawah vs. Produksi Padi",
-            yaxis=dict(title="Luas Sawah (Ha)", showgrid=False),
+            title=dict(text="Tren Perubahan Luas Sawah vs. Produksi Padi", font=dict(size=15, color="#0D3B26")),
+            yaxis=dict(title="Luas Sawah (Ha)", showgrid=True, gridcolor="#F1F5F9"),
             yaxis2=dict(title="Produksi Padi (Ton)", overlaying="y", side="right", showgrid=False),
-            legend=dict(orientation="h", y=1.15),
-            plot_bgcolor="rgba(0,0,0,0)",
-            height=400
+            legend=dict(orientation="h", y=1.14),
+            plot_bgcolor="#FFFFFF",
+            paper_bgcolor="#FFFFFF",
+            margin=dict(l=20, r=20, t=55, b=20),
+            height=410
         )
         st.plotly_chart(fig_trend, use_container_width=True)
 
@@ -432,7 +556,16 @@ with tab1:
             color="Produksi_Padi_Ton",
             color_continuous_scale="Greens"
         )
-        fig_bar.update_layout(height=400, showlegend=False, plot_bgcolor="rgba(0,0,0,0)")
+        fig_bar.update_layout(
+            title=dict(font=dict(size=15, color="#0D3B26")),
+            height=410,
+            showlegend=False,
+            plot_bgcolor="#FFFFFF",
+            paper_bgcolor="#FFFFFF",
+            margin=dict(l=20, r=20, t=55, b=20),
+            xaxis=dict(showgrid=True, gridcolor="#F1F5F9", title="Produksi (Ton)"),
+            yaxis=dict(title="")
+        )
         st.plotly_chart(fig_bar, use_container_width=True)
 
     with st.expander("📋 Lihat Tabel Statistik Deskriptif & Data Terintegrasi"):
@@ -443,7 +576,12 @@ with tab1:
 # TAB 2: DIAGNOSTIC ANALYTICS
 # ------------------------------------------------------------------------------
 with tab2:
-    st.subheader("Analisis Faktor Penyebab & Korelasi (Why Did It Happen?)")
+    st.markdown("""
+    <div class="section-card">
+        <div class="section-title">🔬 Analisis Faktor Penyebab & Korelasi (Why Did It Happen?)</div>
+        <div class="section-subtitle">Mengukur hubungan antara penyusutan lahan sawah, intensitas tanam SIMOTANDI, dan anomali cuaca BMKG.</div>
+    </div>
+    """, unsafe_allow_html=True)
 
     d1, d2 = st.columns(2)
     with d1:
@@ -457,9 +595,10 @@ with tab2:
             corr_matrix,
             text_auto=".2f",
             aspect="auto",
-            color_continuous_scale="RdBu_r",
+            color_continuous_scale="Tealgrn",
             title="Matriks Korelasi: Lahan, Iklim (BMKG), & SIMOTANDI"
         )
+        fig_corr.update_layout(paper_bgcolor="#FFFFFF", margin=dict(l=20, r=20, t=50, b=20))
         st.plotly_chart(fig_corr, use_container_width=True)
 
     with d2:
@@ -472,9 +611,15 @@ with tab2:
             hover_name="Kabupaten_Kota",
             trendline="ols",
             title="Pengaruh Indeks Pertanaman & Curah Hujan terhadap Produktivitas",
-            color_continuous_scale="Viridis"
+            color_continuous_scale="Greens"
         )
-        fig_scat.update_layout(plot_bgcolor="rgba(0,0,0,0)")
+        fig_scat.update_layout(
+            plot_bgcolor="#FFFFFF",
+            paper_bgcolor="#FFFFFF",
+            margin=dict(l=20, r=20, t=50, b=20),
+            xaxis=dict(gridcolor="#F1F5F9"),
+            yaxis=dict(gridcolor="#F1F5F9")
+        )
         st.plotly_chart(fig_scat, use_container_width=True)
 
     df_awal_all = df[df["Tahun"] == tahun_min].set_index("Kabupaten_Kota")["Luas_Baku_Sawah_Ha"]
@@ -491,7 +636,13 @@ with tab2:
         color_continuous_scale="RdYlGn",
         title=f"Persentase Perubahan Luas Baku Sawah per Kabupaten ({tahun_min} vs {tahun_max})"
     )
-    fig_alih.update_layout(plot_bgcolor="rgba(0,0,0,0)")
+    fig_alih.update_layout(
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        margin=dict(l=20, r=20, t=50, b=20),
+        xaxis=dict(title=""),
+        yaxis=dict(gridcolor="#F1F5F9", title="Perubahan (%)")
+    )
     st.plotly_chart(fig_alih, use_container_width=True)
 
     kab_kritis = perubahan_lahan.iloc[0]
@@ -505,7 +656,12 @@ with tab2:
 # TAB 3: PREDICTIVE ANALYTICS
 # ------------------------------------------------------------------------------
 with tab3:
-    st.subheader("Pemodelan Prediksi Produktivitas & Simulator Kebijakan (What Will Happen?)")
+    st.markdown("""
+    <div class="section-card">
+        <div class="section-title">📈 Pemodelan Prediksi Produktivitas & Simulator Kebijakan (What Will Happen?)</div>
+        <div class="section-subtitle">Algoritma Random Forest Regressor untuk memproyeksikan hasil panen berdasarkan skenario lahan dan iklim.</div>
+    </div>
+    """, unsafe_allow_html=True)
 
     features = ["Luas_Baku_Sawah_Ha", "Indeks_Pertanaman", "Curah_Hujan_mm", "Suhu_Rata2_C"]
     target = "Produktivitas_Ku_Ha"
@@ -537,13 +693,19 @@ with tab3:
             x="Aktual (Ku/Ha)",
             y="Prediksi Model (Ku/Ha)",
             title="Validasi Model: Nilai Aktual BPS vs Prediksi Machine Learning",
-            color_discrete_sequence=["#166534"]
+            color_discrete_sequence=["#15803D"]
         )
         fig_eval.add_shape(
-            type="line", line=dict(dash="dash", color="red"),
+            type="line", line=dict(dash="dash", color="#D97706", width=2),
             x0=y.min(), y0=y.min(), x1=y.max(), y1=y.max()
         )
-        fig_eval.update_layout(plot_bgcolor="rgba(0,0,0,0)")
+        fig_eval.update_layout(
+            plot_bgcolor="#FFFFFF",
+            paper_bgcolor="#FFFFFF",
+            margin=dict(l=20, r=20, t=50, b=20),
+            xaxis=dict(gridcolor="#F1F5F9"),
+            yaxis=dict(gridcolor="#F1F5F9")
+        )
         st.plotly_chart(fig_eval, use_container_width=True)
 
     with col_p2:
@@ -560,7 +722,13 @@ with tab3:
             color="Tingkat Pengaruh",
             color_continuous_scale="Greens"
         )
-        fig_fi.update_layout(plot_bgcolor="rgba(0,0,0,0)")
+        fig_fi.update_layout(
+            plot_bgcolor="#FFFFFF",
+            paper_bgcolor="#FFFFFF",
+            margin=dict(l=20, r=20, t=50, b=20),
+            xaxis=dict(gridcolor="#F1F5F9"),
+            yaxis=dict(title="")
+        )
         st.plotly_chart(fig_fi, use_container_width=True)
 
     st.markdown("---")
@@ -605,11 +773,12 @@ with tab3:
 # TAB 4: COGNITIVE ANALYTICS (PRESCRIPTIVE DECISION SUPPORT)
 # ------------------------------------------------------------------------------
 with tab4:
-    st.subheader("Sistem Rekomendasi Kebijakan Otomatis (Prescriptive & Cognitive)")
-    st.markdown(
-        "Modul ini secara otomatis mengevaluasi risiko per Kabupaten/Kota berdasarkan kombinasi "
-        "tren alih fungsi lahan, indeks pertanaman SIMOTANDI, dan anomali cuaca BMKG untuk menghasilkan **rencana aksi kebijakan**."
-    )
+    st.markdown("""
+    <div class="section-card">
+        <div class="section-title">🧠 Sistem Rekomendasi Kebijakan Otomatis (Prescriptive & Cognitive)</div>
+        <div class="section-subtitle">Evaluasi risiko terpadu lintas Kabupaten/Kota untuk menentukan prioritas intervensi pemerintah daerah.</div>
+    </div>
+    """, unsafe_allow_html=True)
 
     df_latest = df[df["Tahun"] == tahun_max].copy()
     df_latest = df_latest.merge(perubahan_lahan, on="Kabupaten_Kota")
