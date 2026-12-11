@@ -81,7 +81,6 @@ st.markdown("""
 @st.cache_data
 def load_integrated_data():
     np.random.seed(42)
-    # (Nama Standar Dashboard, Nama Kecocokan GeoJSON, Luas Awal Ha, IP Dasar, Lat, Lon)
     kabupaten_aceh = [
         ("Aceh Besar", "ACEH BESAR", 31000, 1.80, 5.4529, 95.4778),
         ("Pidie", "PIDIE", 29500, 1.90, 5.1833, 95.9500),
@@ -153,41 +152,37 @@ def load_integrated_data():
 
 @st.cache_data(ttl=86400)
 def load_aceh_geojson():
-    """Mengambil poligon batas wilayah Provinsi Aceh & 23 Kabupaten/Kota dari GeoJSON publik."""
+    """Mengambil poligon batas administratif 23 Kabupaten/Kota di Provinsi Aceh."""
     urls = [
         "https://raw.githubusercontent.com/superpikar/indonesia-geojson/master/indonesia-provinsi-kabupaten.json",
-        "https://raw.githubusercontent.com/ans-4175/peta-indonesia-geojson/master/indonesia-kab.geojson"
+        "https://raw.githubusercontent.com/ans-4175/peta-indonesia-geojson/master/indonesia-kab.geojson",
+        "https://raw.githubusercontent.com/razzak27/geojson-indonesia/master/kabupaten.geojson"
     ]
     for url in urls:
         try:
-            resp = requests.get(url, timeout=12)
+            resp = requests.get(url, timeout=15)
             if resp.status_code == 200:
                 raw_geo = resp.json()
                 aceh_features = []
                 for feat in raw_geo.get("features", []):
                     props = feat.get("properties", {})
-                    # Cek atribut provinsi Aceh pada berbagai skema GeoJSON Indonesia
-                    prov_str = str(
-                        props.get("PROVINSI", "") or
-                        props.get("NAME_1", "") or
-                        props.get("provinsi", "") or
-                        props.get("state", "")
-                    ).upper()
-                    kode_prov = str(props.get("KODE_PROV", "") or props.get("ID_1", ""))
+                    all_vals = " ".join([str(v).upper() for v in props.values()])
+                    kode_prov = str(props.get("KODE_PROV", "") or props.get("ID_1", "") or props.get("kode_prop", ""))
 
-                    if "ACEH" in prov_str or kode_prov == "11":
+                    if "ACEH" in all_vals or kode_prov == "11":
                         raw_kab = str(
                             props.get("KAB_KOTA", "") or
                             props.get("NAME_2", "") or
                             props.get("kabkot", "") or
-                            props.get("name", "")
+                            props.get("name", "") or
+                            props.get("WADMKK", "")
                         ).upper().strip()
-                        # Normalisasi penamaan Kota/Kabupaten agar cocok 100% dengan tabel
                         raw_kab = raw_kab.replace("KABUPATEN ", "").replace("KAB. ", "").strip()
                         if raw_kab in ["BANDA ACEH", "LHOKSEUMAWE", "LANGSA", "SABANG", "SUBULUSSALAM"]:
                             raw_kab = "KOTA " + raw_kab
-                        feat["properties"]["Kab_Geo"] = raw_kab
-                        aceh_features.append(feat)
+                        if raw_kab and raw_kab != "ACEH":
+                            feat["properties"]["Kab_Geo"] = raw_kab
+                            aceh_features.append(feat)
 
                 if len(aceh_features) >= 15:
                     return {"type": "FeatureCollection", "features": aceh_features}
@@ -290,22 +285,36 @@ with tab1:
 
     # PETA POLIGON BATAS WILAYAH ACEH & 23 KABUPATEN/KOTA
     st.subheader("🗺️ Peta Poligon Batas Wilayah Kabupaten/Kota Provinsi Aceh")
-    col_map_ctrl1, col_map_ctrl2 = st.columns([1.2, 2])
-    with col_map_ctrl1:
+    col_map1, col_map2, col_map3 = st.columns([1.2, 1.2, 1.4])
+
+    with col_map1:
         indikator_peta = st.selectbox(
-            "Pilih Indikator Warna Wilayah (Poligon):",
-            ["Produktivitas_Ku_Ha", "Luas_Baku_Sawah_Ha", "Produksi_Padi_Ton", "Indeks_Pertanaman"],
+            "Indikator Pewarnaan Poligon:",
+            ["Produktivitas_Ku_Ha", "Luas_Baku_Sawah_Ha", "Produksi_Padi_Ton", "Indeks_Pertanaman", "Kabupaten_Kota"],
             format_func=lambda x: {
                 "Produktivitas_Ku_Ha": "Produktivitas Padi (Ku/Ha)",
                 "Luas_Baku_Sawah_Ha": "Luas Baku Sawah (Ha)",
                 "Produksi_Padi_Ton": "Total Produksi Padi (Ton)",
-                "Indeks_Pertanaman": "Indeks Pertanaman SIMOTANDI (IP)"
+                "Indeks_Pertanaman": "Indeks Pertanaman SIMOTANDI (IP)",
+                "Kabupaten_Kota": "Warna Khas Tiap Kabupaten (Administratif)"
             }[x]
         )
-    with col_map_ctrl2:
+    with col_map2:
+        skema_warna = st.selectbox(
+            "Palet Warna Poligon:",
+            ["YlGnBu", "Viridis", "YlGn", "RdYlGn", "Turbo"],
+            format_func=lambda w: {
+                "YlGnBu": "Kuning - Hijau - Biru (Kontras)",
+                "Viridis": "Ungu - Tosca - Kuning (Modern)",
+                "YlGn": "Hijau Agraris (Kuning ke Hijau Tua)",
+                "RdYlGn": "Merah - Kuning - Hijau (Status)",
+                "Turbo": "Spektrum Pelangi Penuh"
+            }[w]
+        )
+    with col_map3:
         st.caption(
-            f"Menampilkan batas administratif poligon 23 Kabupaten/Kota di Aceh tahun **{rentang_tahun[1]}**. "
-            "Garis batas tegas memisahkan tiap kabupaten; arahkan kursor ke poligon untuk detail BPS, SIMOTANDI, & BMKG."
+            f"Pewarnaan poligon batas 23 Kabupaten/Kota di Aceh tahun **{rentang_tahun[1]}**. "
+            "Garis batas hitam/hijau tua memisahkan tiap wilayah kabupaten/kota."
         )
 
     df_peta = df_filtered[df_filtered["Tahun"] == rentang_tahun[1]].copy()
@@ -314,50 +323,71 @@ with tab1:
     zoom_level = 6.7 if pilih_kab == "Seluruh Aceh (23 Kab/Kota)" else 8.6
 
     if aceh_geojson is not None:
-        # Peta Choropleth Poligon Batas Kabupaten/Kota
-        fig_map = px.choropleth_map(
-            df_peta,
-            geojson=aceh_geojson,
-            locations="Kab_Geo",
-            featureidkey="properties.Kab_Geo",
-            color=indikator_peta,
-            hover_name="Kabupaten_Kota",
-            hover_data={
-                "Kab_Geo": False,
-                "Luas_Baku_Sawah_Ha": ":,.0f",
-                "Produksi_Padi_Ton": ":,.0f",
-                "Produktivitas_Ku_Ha": ":.2f",
-                "Indeks_Pertanaman": ":.2f",
-                "Curah_Hujan_mm": ":.0f"
-            },
-            color_continuous_scale="YlGn",
-            map_style="carto-positron",
-            zoom=zoom_level,
-            center={"lat": center_lat, "lon": center_lon},
-            opacity=0.82,
-            labels={
-                "Luas_Baku_Sawah_Ha": "Luas Sawah (Ha)",
-                "Produksi_Padi_Ton": "Produksi (Ton)",
-                "Produktivitas_Ku_Ha": "Produktivitas (Ku/Ha)",
-                "Indeks_Pertanaman": "Indeks Tanam (IP)",
-                "Curah_Hujan_mm": "Curah Hujan (mm)"
-            }
-        )
-        # Pertegas garis batas antar kabupaten & batas provinsi Aceh
+        if indikator_peta == "Kabupaten_Kota":
+            fig_map = px.choropleth_map(
+                df_peta,
+                geojson=aceh_geojson,
+                locations="Kab_Geo",
+                featureidkey="properties.Kab_Geo",
+                color="Kabupaten_Kota",
+                hover_name="Kabupaten_Kota",
+                hover_data={
+                    "Kab_Geo": False,
+                    "Luas_Baku_Sawah_Ha": ":,.0f",
+                    "Produksi_Padi_Ton": ":,.0f",
+                    "Produktivitas_Ku_Ha": ":.2f",
+                    "Indeks_Pertanaman": ":.2f",
+                    "Curah_Hujan_mm": ":.0f"
+                },
+                color_discrete_sequence=px.colors.qualitative.Alphabet,
+                map_style="carto-positron",
+                zoom=zoom_level,
+                center={"lat": center_lat, "lon": center_lon},
+                opacity=0.85
+            )
+        else:
+            fig_map = px.choropleth_map(
+                df_peta,
+                geojson=aceh_geojson,
+                locations="Kab_Geo",
+                featureidkey="properties.Kab_Geo",
+                color=indikator_peta,
+                hover_name="Kabupaten_Kota",
+                hover_data={
+                    "Kab_Geo": False,
+                    "Luas_Baku_Sawah_Ha": ":,.0f",
+                    "Produksi_Padi_Ton": ":,.0f",
+                    "Produktivitas_Ku_Ha": ":.2f",
+                    "Indeks_Pertanaman": ":.2f",
+                    "Curah_Hujan_mm": ":.0f"
+                },
+                color_continuous_scale=skema_warna,
+                map_style="carto-positron",
+                zoom=zoom_level,
+                center={"lat": center_lat, "lon": center_lon},
+                opacity=0.85,
+                labels={
+                    "Luas_Baku_Sawah_Ha": "Luas Sawah (Ha)",
+                    "Produksi_Padi_Ton": "Produksi (Ton)",
+                    "Produktivitas_Ku_Ha": "Produktivitas (Ku/Ha)",
+                    "Indeks_Pertanaman": "Indeks Tanam (IP)",
+                    "Curah_Hujan_mm": "Curah Hujan (mm)"
+                }
+            )
+        # Garis batas poligon kabupaten/kota & batas luar Provinsi Aceh
         fig_map.update_traces(
-            marker_line_width=1.4,
-            marker_line_color="#14532D"
+            marker_line_width=1.6,
+            marker_line_color="#0F172A"
         )
     else:
-        # Cadangan jika server GeoJSON eksternal sedang tidak dapat diakses
         fig_map = px.scatter_map(
             df_peta,
             lat="Latitude",
             lon="Longitude",
             size="Luas_Baku_Sawah_Ha",
-            color=indikator_peta,
+            color=indikator_peta if indikator_peta != "Kabupaten_Kota" else "Produktivitas_Ku_Ha",
             hover_name="Kabupaten_Kota",
-            color_continuous_scale="YlGn",
+            color_continuous_scale=skema_warna,
             size_max=34,
             zoom=zoom_level,
             center={"lat": center_lat, "lon": center_lon},
@@ -366,8 +396,7 @@ with tab1:
 
     fig_map.update_layout(
         margin={"r": 0, "t": 10, "l": 0, "b": 0},
-        height=470,
-        coloraxis_colorbar=dict(title=indikator_peta.replace("_", " "))
+        height=480
     )
     st.plotly_chart(fig_map, use_container_width=True)
 
