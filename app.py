@@ -81,35 +81,36 @@ st.markdown("""
 @st.cache_data
 def load_integrated_data():
     np.random.seed(42)
+    # (Nama Kabupaten/Kota, Kode BPS, Nama GeoJSON, Luas Awal Ha, IP Dasar, Lat, Lon)
     kabupaten_aceh = [
-        ("Aceh Besar", "ACEH BESAR", 31000, 1.80, 5.4529, 95.4778),
-        ("Pidie", "PIDIE", 29500, 1.90, 5.1833, 95.9500),
-        ("Aceh Utara", "ACEH UTARA", 41000, 1.70, 5.0517, 97.1436),
-        ("Bireuen", "BIREUEN", 22000, 1.85, 5.2030, 96.7009),
-        ("Aceh Timur", "ACEH TIMUR", 28000, 1.60, 4.7458, 97.6261),
-        ("Pidie Jaya", "PIDIE JAYA", 11500, 1.80, 5.1500, 96.2167),
-        ("Aceh Barat", "ACEH BARAT", 16000, 1.50, 4.4543, 96.1527),
-        ("Nagan Raya", "NAGAN RAYA", 17500, 1.65, 4.1667, 96.5167),
-        ("Aceh Jaya", "ACEH JAYA", 10500, 1.55, 4.7833, 95.6500),
-        ("Aceh Selatan", "ACEH SELATAN", 13000, 1.60, 3.3114, 97.3517),
-        ("Aceh Barat Daya", "ACEH BARAT DAYA", 12500, 1.75, 3.8167, 96.8833),
-        ("Aceh Tamiang", "ACEH TAMIANG", 15000, 1.60, 4.2500, 98.0000),
-        ("Aceh Tengah", "ACEH TENGAH", 8500, 1.45, 4.5333, 96.8500),
-        ("Bener Meriah", "BENER MERIAH", 7500, 1.40, 4.7333, 96.8667),
-        ("Gayo Lues", "GAYO LUES", 6500, 1.45, 3.9500, 97.3500),
-        ("Aceh Tenggara", "ACEH TENGGARA", 14500, 1.70, 3.3667, 97.7000),
-        ("Aceh Singkil", "ACEH SINGKIL", 4500, 1.30, 2.3500, 97.8500),
-        ("Simeulue", "SIMEULUE", 5500, 1.35, 2.6167, 96.0833),
-        ("Kota Banda Aceh", "KOTA BANDA ACEH", 450, 1.60, 5.5483, 95.3238),
-        ("Kota Lhokseumawe", "KOTA LHOKSEUMAWE", 1800, 1.70, 5.1801, 97.1507),
-        ("Kota Langsa", "KOTA LANGSA", 2100, 1.65, 4.4683, 97.9683),
-        ("Kota Sabang", "KOTA SABANG", 150, 1.30, 5.8932, 95.3214),
-        ("Kota Subulussalam", "KOTA SUBULUSSALAM", 3200, 1.40, 2.6417, 98.0000)
+        ("Simeulue", "1101", "SIMEULUE", 5500, 1.35, 2.6167, 96.0833),
+        ("Aceh Singkil", "1102", "ACEH SINGKIL", 4500, 1.30, 2.3500, 97.8500),
+        ("Aceh Selatan", "1103", "ACEH SELATAN", 13000, 1.60, 3.3114, 97.3517),
+        ("Aceh Tenggara", "1104", "ACEH TENGGARA", 14500, 1.70, 3.3667, 97.7000),
+        ("Aceh Timur", "1105", "ACEH TIMUR", 28000, 1.60, 4.7458, 97.6261),
+        ("Aceh Tengah", "1106", "ACEH TENGAH", 8500, 1.45, 4.5333, 96.8500),
+        ("Aceh Barat", "1107", "ACEH BARAT", 16000, 1.50, 4.4543, 96.1527),
+        ("Aceh Besar", "1108", "ACEH BESAR", 31000, 1.80, 5.4529, 95.4778),
+        ("Pidie", "1109", "PIDIE", 29500, 1.90, 5.1833, 95.9500),
+        ("Bireuen", "1110", "BIREUEN", 22000, 1.85, 5.2030, 96.7009),
+        ("Aceh Utara", "1111", "ACEH UTARA", 41000, 1.70, 5.0517, 97.1436),
+        ("Aceh Barat Daya", "1112", "ACEH BARAT DAYA", 12500, 1.75, 3.8167, 96.8833),
+        ("Gayo Lues", "1113", "GAYO LUES", 6500, 1.45, 3.9500, 97.3500),
+        ("Aceh Tamiang", "1114", "ACEH TAMIANG", 15000, 1.60, 4.2500, 98.0000),
+        ("Nagan Raya", "1115", "NAGAN RAYA", 17500, 1.65, 4.1667, 96.5167),
+        ("Aceh Jaya", "1116", "ACEH JAYA", 10500, 1.55, 4.7833, 95.6500),
+        ("Bener Meriah", "1117", "BENER MERIAH", 7500, 1.40, 4.7333, 96.8667),
+        ("Pidie Jaya", "1118", "PIDIE JAYA", 11500, 1.80, 5.1500, 96.2167),
+        ("Kota Banda Aceh", "1171", "KOTA BANDA ACEH", 450, 1.60, 5.5483, 95.3238),
+        ("Kota Sabang", "1172", "KOTA SABANG", 150, 1.30, 5.8932, 95.3214),
+        ("Kota Langsa", "1173", "KOTA LANGSA", 2100, 1.65, 4.4683, 97.9683),
+        ("Kota Lhokseumawe", "1174", "KOTA LHOKSEUMAWE", 1800, 1.70, 5.1801, 97.1507),
+        ("Kota Subulussalam", "1175", "KOTA SUBULUSSALAM", 3200, 1.40, 2.6417, 98.0000)
     ]
     tahun_list = list(range(2019, 2026))
     records = []
 
-    for kab, kab_geo, luas_awal, ip_dasar, lat, lon in kabupaten_aceh:
+    for kab, kode_bps, kab_geo, luas_awal, ip_dasar, lat, lon in kabupaten_aceh:
         laju_alih_fungsi = np.random.uniform(-0.025, 0.003)
         luas_sekarang = luas_awal
 
@@ -136,6 +137,7 @@ def load_integrated_data():
             records.append({
                 "Tahun": thn,
                 "Kabupaten_Kota": kab,
+                "Kode_BPS": kode_bps,
                 "Kab_Geo": kab_geo,
                 "Latitude": lat,
                 "Longitude": lon,
@@ -152,40 +154,62 @@ def load_integrated_data():
 
 @st.cache_data(ttl=86400)
 def load_aceh_geojson():
-    """Mengambil poligon batas administratif 23 Kabupaten/Kota di Provinsi Aceh."""
-    urls = [
-        "https://raw.githubusercontent.com/superpikar/indonesia-geojson/master/indonesia-provinsi-kabupaten.json",
-        "https://raw.githubusercontent.com/ans-4175/peta-indonesia-geojson/master/indonesia-kab.geojson",
-        "https://raw.githubusercontent.com/razzak27/geojson-indonesia/master/kabupaten.geojson"
+    """Mengambil GeoJSON khusus 23 Kabupaten/Kota Provinsi Aceh (ringan & cepat)."""
+    urls_khusus_aceh = [
+        "https://raw.githubusercontent.com/ghozali-dev/indonesia-geojson/master/provinsi/11-aceh/kabupaten.geojson",
+        "https://raw.githubusercontent.com/ardian28/GeoJson-Indonesia-38-Provinsi/main/Kabupaten/11-Aceh.json",
+        "https://raw.githubusercontent.com/yusufsyaifudin/wilayah-indonesia/master/data/geojson/provinsi/11.geojson"
     ]
-    for url in urls:
+    nama_map = {
+        "SIMEULUE": "SIMEULUE",
+        "ACEH SINGKIL": "ACEH SINGKIL",
+        "ACEH SELATAN": "ACEH SELATAN",
+        "ACEH TENGGARA": "ACEH TENGGARA",
+        "ACEH TIMUR": "ACEH TIMUR",
+        "ACEH TENGAH": "ACEH TENGAH",
+        "ACEH BARAT": "ACEH BARAT",
+        "ACEH BESAR": "ACEH BESAR",
+        "PIDIE": "PIDIE",
+        "BIREUEN": "BIREUEN",
+        "ACEH UTARA": "ACEH UTARA",
+        "ACEH BARAT DAYA": "ACEH BARAT DAYA",
+        "GAYO LUES": "GAYO LUES",
+        "ACEH TAMIANG": "ACEH TAMIANG",
+        "NAGAN RAYA": "NAGAN RAYA",
+        "ACEH JAYA": "ACEH JAYA",
+        "BENER MERIAH": "BENER MERIAH",
+        "PIDIE JAYA": "PIDIE JAYA",
+        "BANDA ACEH": "KOTA BANDA ACEH",
+        "KOTA BANDA ACEH": "KOTA BANDA ACEH",
+        "SABANG": "KOTA SABANG",
+        "KOTA SABANG": "KOTA SABANG",
+        "LANGSA": "KOTA LANGSA",
+        "KOTA LANGSA": "KOTA LANGSA",
+        "LHOKSEUMAWE": "KOTA LHOKSEUMAWE",
+        "KOTA LHOKSEUMAWE": "KOTA LHOKSEUMAWE",
+        "SUBULUSSALAM": "KOTA SUBULUSSALAM",
+        "KOTA SUBULUSSALAM": "KOTA SUBULUSSALAM"
+    }
+
+    for url in urls_khusus_aceh:
         try:
             resp = requests.get(url, timeout=15)
             if resp.status_code == 200:
-                raw_geo = resp.json()
-                aceh_features = []
-                for feat in raw_geo.get("features", []):
+                geo = resp.json()
+                valid_features = []
+                for feat in geo.get("features", []):
                     props = feat.get("properties", {})
-                    all_vals = " ".join([str(v).upper() for v in props.values()])
-                    kode_prov = str(props.get("KODE_PROV", "") or props.get("ID_1", "") or props.get("kode_prop", ""))
-
-                    if "ACEH" in all_vals or kode_prov == "11":
-                        raw_kab = str(
-                            props.get("KAB_KOTA", "") or
-                            props.get("NAME_2", "") or
-                            props.get("kabkot", "") or
-                            props.get("name", "") or
-                            props.get("WADMKK", "")
-                        ).upper().strip()
-                        raw_kab = raw_kab.replace("KABUPATEN ", "").replace("KAB. ", "").strip()
-                        if raw_kab in ["BANDA ACEH", "LHOKSEUMAWE", "LANGSA", "SABANG", "SUBULUSSALAM"]:
-                            raw_kab = "KOTA " + raw_kab
-                        if raw_kab and raw_kab != "ACEH":
-                            feat["properties"]["Kab_Geo"] = raw_kab
-                            aceh_features.append(feat)
-
-                if len(aceh_features) >= 15:
-                    return {"type": "FeatureCollection", "features": aceh_features}
+                    kandidat = ""
+                    for k, v in props.items():
+                        val_up = str(v).upper().replace("KABUPATEN ", "").replace("KAB. ", "").strip()
+                        if val_up in nama_map:
+                            kandidat = nama_map[val_up]
+                            break
+                    if kandidat:
+                        feat["properties"]["Kab_Geo"] = kandidat
+                        valid_features.append(feat)
+                if len(valid_features) >= 18:
+                    return {"type": "FeatureCollection", "features": valid_features}
         except Exception:
             continue
     return None
@@ -290,18 +314,18 @@ with tab1:
     with col_map1:
         indikator_peta = st.selectbox(
             "Indikator Pewarnaan Poligon:",
-            ["Produktivitas_Ku_Ha", "Luas_Baku_Sawah_Ha", "Produksi_Padi_Ton", "Indeks_Pertanaman", "Kabupaten_Kota"],
+            ["Kabupaten_Kota", "Produktivitas_Ku_Ha", "Luas_Baku_Sawah_Ha", "Produksi_Padi_Ton", "Indeks_Pertanaman"],
             format_func=lambda x: {
+                "Kabupaten_Kota": "Warna Khas Tiap Kabupaten (Batas Wilayah)",
                 "Produktivitas_Ku_Ha": "Produktivitas Padi (Ku/Ha)",
                 "Luas_Baku_Sawah_Ha": "Luas Baku Sawah (Ha)",
                 "Produksi_Padi_Ton": "Total Produksi Padi (Ton)",
-                "Indeks_Pertanaman": "Indeks Pertanaman SIMOTANDI (IP)",
-                "Kabupaten_Kota": "Warna Khas Tiap Kabupaten (Administratif)"
+                "Indeks_Pertanaman": "Indeks Pertanaman SIMOTANDI (IP)"
             }[x]
         )
     with col_map2:
         skema_warna = st.selectbox(
-            "Palet Warna Poligon:",
+            "Palet Warna Gradasi:",
             ["YlGnBu", "Viridis", "YlGn", "RdYlGn", "Turbo"],
             format_func=lambda w: {
                 "YlGnBu": "Kuning - Hijau - Biru (Kontras)",
@@ -313,8 +337,8 @@ with tab1:
         )
     with col_map3:
         st.caption(
-            f"Pewarnaan poligon batas 23 Kabupaten/Kota di Aceh tahun **{rentang_tahun[1]}**. "
-            "Garis batas hitam/hijau tua memisahkan tiap wilayah kabupaten/kota."
+            f"Pewarnaan poligon batas administratif 23 Kabupaten/Kota di Provinsi Aceh tahun **{rentang_tahun[1]}**. "
+            "Setiap kabupaten memiliki warna & garis batas tegas."
         )
 
     df_peta = df_filtered[df_filtered["Tahun"] == rentang_tahun[1]].copy()
@@ -339,11 +363,11 @@ with tab1:
                     "Indeks_Pertanaman": ":.2f",
                     "Curah_Hujan_mm": ":.0f"
                 },
-                color_discrete_sequence=px.colors.qualitative.Alphabet,
+                color_discrete_sequence=px.colors.qualitative.Alphabet + px.colors.qualitative.Dark24,
                 map_style="carto-positron",
                 zoom=zoom_level,
                 center={"lat": center_lat, "lon": center_lon},
-                opacity=0.85
+                opacity=0.88
             )
         else:
             fig_map = px.choropleth_map(
@@ -365,7 +389,7 @@ with tab1:
                 map_style="carto-positron",
                 zoom=zoom_level,
                 center={"lat": center_lat, "lon": center_lon},
-                opacity=0.85,
+                opacity=0.88,
                 labels={
                     "Luas_Baku_Sawah_Ha": "Luas Sawah (Ha)",
                     "Produksi_Padi_Ton": "Produksi (Ton)",
@@ -374,12 +398,12 @@ with tab1:
                     "Curah_Hujan_mm": "Curah Hujan (mm)"
                 }
             )
-        # Garis batas poligon kabupaten/kota & batas luar Provinsi Aceh
         fig_map.update_traces(
-            marker_line_width=1.6,
+            marker_line_width=1.8,
             marker_line_color="#0F172A"
         )
     else:
+        st.warning("⚠️ Gagal mengunduh GeoJSON batas kabupaten dari GitHub. Menampilkan koordinat titik kabupaten:")
         fig_map = px.scatter_map(
             df_peta,
             lat="Latitude",
@@ -396,7 +420,7 @@ with tab1:
 
     fig_map.update_layout(
         margin={"r": 0, "t": 10, "l": 0, "b": 0},
-        height=480
+        height=500
     )
     st.plotly_chart(fig_map, use_container_width=True)
 
@@ -447,8 +471,8 @@ with tab1:
         st.plotly_chart(fig_bar, use_container_width=True)
 
     with st.expander("📋 Lihat Tabel Statistik Deskriptif & Data Terintegrasi"):
-        st.dataframe(df_filtered.drop(columns=["Kab_Geo", "Latitude", "Longitude"]).describe().T, use_container_width=True)
-        st.dataframe(df_filtered.drop(columns=["Kab_Geo", "Latitude", "Longitude"]), use_container_width=True)
+        st.dataframe(df_filtered.drop(columns=["Kode_BPS", "Kab_Geo", "Latitude", "Longitude"]).describe().T, use_container_width=True)
+        st.dataframe(df_filtered.drop(columns=["Kode_BPS", "Kab_Geo", "Latitude", "Longitude"]), use_container_width=True)
 
 # ------------------------------------------------------------------------------
 # TAB 2: DIAGNOSTIC ANALYTICS
