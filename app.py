@@ -8,77 +8,149 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
 
 # ==============================================================================
-# KONFIGURASI HALAMAN DASHBOARD
+# KONFIGURASI HALAMAN & CUSTOM CSS (MODERN EXECUTIVE UI)
 # ==============================================================================
 st.set_page_config(
-    page_title="BI Dashboard Pertanian Aceh - Habibi",
+    page_title="BI Ketahanan Pangan Aceh - Habibi",
     page_icon="🌾",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
+st.markdown("""
+<style>
+    /* Latar belakang & tipografi utama */
+    .main {
+        background-color: #F8FAFC;
+    }
+    /* Banner Header Gradien */
+    .hero-banner {
+        background: linear-gradient(135deg, #14532D 0%, #166534 55%, #15803D 100%);
+        padding: 1.8rem 2rem;
+        border-radius: 14px;
+        color: white;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 6px 18px rgba(20, 83, 45, 0.18);
+    }
+    .hero-banner h1 {
+        color: #FFFFFF;
+        font-size: 1.85rem;
+        margin-bottom: 0.3rem;
+        font-weight: 700;
+    }
+    .hero-banner p {
+        color: #DCFCE7;
+        font-size: 0.98rem;
+        margin: 0;
+    }
+    /* Kartu KPI (st.metric) */
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 5px solid #16A34A;
+        padding: 16px 18px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    div[data-testid="stMetricLabel"] {
+        font-weight: 600;
+        color: #475569;
+    }
+    /* Styling Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        background-color: #FFFFFF;
+        padding: 6px;
+        border-radius: 12px;
+        border: 1px solid #E2E8F0;
+    }
+    .stTabs [data-baseweb="tab"] {
+        height: 44px;
+        border-radius: 8px;
+        font-weight: 600;
+        color: #334155;
+        padding: 0 18px;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #166534 !important;
+        color: #FFFFFF !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 # ==============================================================================
-# 1. ETL & DATA WAREHOUSE (SIMULASI DATA GABUNGAN BPS ACEH, SIMOTANDI, BMKG)
-# Catatan: Anda dapat mengganti fungsi ini dengan pd.read_csv("dataset_aceh.csv")
+# 1. ETL & DATA WAREHOUSE (BPS ACEH + SIMOTANDI + BMKG + KOORDINAT SPASIAL)
 # ==============================================================================
 @st.cache_data
 def load_integrated_data():
     np.random.seed(42)
+    # (Nama Kab/Kota, Luas Awal Ha, IP Dasar, Latitude, Longitude)
     kabupaten_aceh = [
-        ("Aceh Besar", 31000, 1.8), ("Pidie", 29500, 1.9), ("Aceh Utara", 41000, 1.7),
-        ("Bireuen", 22000, 1.85), ("Aceh Timur", 28000, 1.6), ("Pidie Jaya", 11500, 1.8),
-        ("Aceh Barat", 16000, 1.5), ("Nagan Raya", 17500, 1.65), ("Aceh Jaya", 10500, 1.55),
-        ("Aceh Selatan", 13000, 1.6), ("Aceh Barat Daya", 12500, 1.75), ("Aceh Tamiang", 15000, 1.6),
-        ("Aceh Tengah", 8500, 1.45), ("Bener Meriah", 7500, 1.4), ("Gayo Lues", 6500, 1.45),
-        ("Aceh Tenggara", 14500, 1.7), ("Aceh Singkil", 4500, 1.3), ("Simeulue", 5500, 1.35),
-        ("Kota Banda Aceh", 450, 1.6), ("Kota Lhokseumawe", 1800, 1.7), ("Kota Langsa", 2100, 1.65),
-        ("Kota Sabang", 150, 1.3), ("Kota Subulussalam", 3200, 1.4)
+        ("Aceh Besar", 31000, 1.80, 5.4529, 95.4778),
+        ("Pidie", 29500, 1.90, 5.1833, 95.9500),
+        ("Aceh Utara", 41000, 1.70, 5.0517, 97.1436),
+        ("Bireuen", 22000, 1.85, 5.2030, 96.7009),
+        ("Aceh Timur", 28000, 1.60, 4.7458, 97.6261),
+        ("Pidie Jaya", 11500, 1.80, 5.1500, 96.2167),
+        ("Aceh Barat", 16000, 1.50, 4.4543, 96.1527),
+        ("Nagan Raya", 17500, 1.65, 4.1667, 96.5167),
+        ("Aceh Jaya", 10500, 1.55, 4.7833, 95.6500),
+        ("Aceh Selatan", 13000, 1.60, 3.3114, 97.3517),
+        ("Aceh Barat Daya", 12500, 1.75, 3.8167, 96.8833),
+        ("Aceh Tamiang", 15000, 1.60, 4.2500, 98.0000),
+        ("Aceh Tengah", 8500, 1.45, 4.5333, 96.8500),
+        ("Bener Meriah", 7500, 1.40, 4.7333, 96.8667),
+        ("Gayo Lues", 6500, 1.45, 3.9500, 97.3500),
+        ("Aceh Tenggara", 14500, 1.70, 3.3667, 97.7000),
+        ("Aceh Singkil", 4500, 1.30, 2.3500, 97.8500),
+        ("Simeulue", 5500, 1.35, 2.6167, 96.0833),
+        ("Kota Banda Aceh", 450, 1.60, 5.5483, 95.3238),
+        ("Kota Lhokseumawe", 1800, 1.70, 5.1801, 97.1507),
+        ("Kota Langsa", 2100, 1.65, 4.4683, 97.9683),
+        ("Kota Sabang", 150, 1.30, 5.8932, 95.3214),
+        ("Kota Subulussalam", 3200, 1.40, 2.6417, 98.0000)
     ]
     tahun_list = list(range(2019, 2026))
     records = []
 
-    for kab, luas_awal, ip_dasar in kabupaten_aceh:
-        # Simulasi laju alih fungsi lahan tahunan (sebagian menyusut, sebagian stabil)
+    for kab, luas_awal, ip_dasar, lat, lon in kabupaten_aceh:
         laju_alih_fungsi = np.random.uniform(-0.025, 0.003)
         luas_sekarang = luas_awal
-        
+
         for idx, thn in enumerate(tahun_list):
             if idx > 0:
                 luas_sekarang = luas_sekarang * (1 + laju_alih_fungsi + np.random.normal(0, 0.004))
-            
-            # Data SIMOTANDI (Indeks Pertanaman & Fase Tanam Optimal %)
+
             indeks_pertanaman = np.clip(ip_dasar + np.random.normal(0, 0.08), 1.1, 2.5)
             luas_tanam_simotandi = luas_sekarang * indeks_pertanaman
-            
-            # Data BMKG (Curah Hujan Tahunan mm & Suhu Rata-rata C)
+
             curah_hujan = np.clip(np.random.normal(2100, 350), 1200, 3200)
             suhu_rata2 = np.clip(np.random.normal(27.2, 0.7), 24.5, 29.5)
-            
-            # Data BPS Aceh (Produktivitas Ku/Ha & Total Produksi Ton)
-            # Produktivitas dipengaruhi positif oleh IP & curah hujan ideal, negatif oleh suhu ekstrem
+
             efek_hujan = -0.000015 * ((curah_hujan - 2200) ** 2)
             efek_suhu = -1.2 * abs(suhu_rata2 - 26.8)
             produktivitas_ku_ha = np.clip(
                 46 + (indeks_pertanaman * 6.5) + efek_hujan + efek_suhu + np.random.normal(0, 1.5),
                 35.0, 68.0
             )
-            
-            # Produksi Padi (Ton) = (Luas Panen Ha * Produktivitas Ku/Ha) / 10
+
             luas_panen = luas_tanam_simotandi * np.random.uniform(0.92, 0.98)
             produksi_ton = (luas_panen * produktivitas_ku_ha) / 10.0
-            
+
             records.append({
                 "Tahun": thn,
                 "Kabupaten_Kota": kab,
-                "Luas_Baku_Sawah_Ha": round(luas_sekarang, 1),          # SIMOTANDI / ATR-BPN
-                "Indeks_Pertanaman": round(indeks_pertanaman, 2),       # SIMOTANDI
-                "Luas_Panen_Ha": round(luas_panen, 1),                  # BPS Aceh
-                "Produktivitas_Ku_Ha": round(produktivitas_ku_ha, 2),   # BPS Aceh
-                "Produksi_Padi_Ton": round(produksi_ton, 1),            # BPS Aceh
-                "Curah_Hujan_mm": round(curah_hujan, 1),                # BMKG
-                "Suhu_Rata2_C": round(suhu_rata2, 2)                    # BMKG
+                "Latitude": lat,
+                "Longitude": lon,
+                "Luas_Baku_Sawah_Ha": round(luas_sekarang, 1),
+                "Indeks_Pertanaman": round(indeks_pertanaman, 2),
+                "Luas_Panen_Ha": round(luas_panen, 1),
+                "Produktivitas_Ku_Ha": round(produktivitas_ku_ha, 2),
+                "Produksi_Padi_Ton": round(produksi_ton, 1),
+                "Curah_Hujan_mm": round(curah_hujan, 1),
+                "Suhu_Rata2_C": round(suhu_rata2, 2)
             })
-            
+
     return pd.DataFrame(records)
 
 df = load_integrated_data()
@@ -86,24 +158,26 @@ df = load_integrated_data()
 # ==============================================================================
 # SIDEBAR: OLAP SLICING & FILTERING
 # ==============================================================================
-st.sidebar.title("🌾 BI Pertanian Aceh")
-st.sidebar.caption("Mata Kuliah: Kecerdasan & Analisa Bisnis")
-st.sidebar.markdown("---")
+with st.sidebar:
+    st.markdown("## 🌾 BI Pertanian Aceh")
+    st.caption("Sistem Pendukung Keputusan Ketahanan Pangan")
+    st.markdown("---")
 
-st.sidebar.subheader("🔍 Filter Multidimensi (OLAP)")
-semua_kab = ["Seluruh Aceh (23 Kab/Kota)"] + sorted(df["Kabupaten_Kota"].unique().tolist())
-pilih_kab = st.sidebar.selectbox("Pilih Wilayah:", semua_kab)
+    st.markdown("### 🔍 Filter Multidimensi (OLAP)")
+    semua_kab = ["Seluruh Aceh (23 Kab/Kota)"] + sorted(df["Kabupaten_Kota"].unique().tolist())
+    pilih_kab = st.selectbox("Pilih Wilayah Administrasi:", semua_kab)
 
-tahun_min, tahun_max = int(df["Tahun"].min()), int(df["Tahun"].max())
-rentang_tahun = st.sidebar.slider("Rentang Tahun Analisis:", tahun_min, tahun_max, (tahun_min, tahun_max))
+    tahun_min, tahun_max = int(df["Tahun"].min()), int(df["Tahun"].max())
+    rentang_tahun = st.slider("Rentang Tahun Analisis:", tahun_min, tahun_max, (tahun_min, tahun_max))
 
-st.sidebar.markdown("---")
-st.sidebar.info(
-    "**Sumber Data Terintegrasi:**\n"
-    "- **BPS Prov. Aceh:** Luas Panen, Produksi, Produktivitas\n"
-    "- **SIMOTANDI:** Luas Baku Sawah & Indeks Pertanaman (IP)\n"
-    "- **BMKG Aceh:** Curah Hujan & Suhu Udara"
-)
+    st.markdown("---")
+    st.markdown("### 🗂️ Integrasi Data Warehouse")
+    st.info(
+        "• **BPS Prov. Aceh:** Luas Panen, Produksi, & Produktivitas\n"
+        "• **SIMOTANDI:** Luas Baku Sawah & Indeks Pertanaman (IP)\n"
+        "• **BMKG Aceh:** Curah Hujan & Suhu Rata-rata"
+    )
+    st.caption("Dikembangkan oleh: **Habibi** | MK: Kecerdasan & Analisa Bisnis")
 
 # Terapkan Filter Data
 df_filtered = df[(df["Tahun"] >= rentang_tahun[0]) & (df["Tahun"] <= rentang_tahun[1])]
@@ -111,41 +185,39 @@ if pilih_kab != "Seluruh Aceh (23 Kab/Kota)":
     df_filtered = df_filtered[df_filtered["Kabupaten_Kota"] == pilih_kab]
 
 # ==============================================================================
-# HEADER UTAMA
+# HERO BANNER UTAMA
 # ==============================================================================
-st.title("📊 Sistem Pendukung Keputusan Ketahanan Pangan Aceh")
-st.markdown(
-    f"**Analisis Perubahan Luas Lahan Sawah & Prediksi Produktivitas Pertanian** | "
-    f"Wilayah: **{pilih_kab}** (`{rentang_tahun[0]} - {rentang_tahun[1]}`)"
-)
+st.markdown(f"""
+<div class="hero-banner">
+    <h1>🌾 Dashboard Analitik Ketahanan Pangan & Lahan Sawah Aceh</h1>
+    <p>Analisis Perubahan Luas Lahan Sawah & Prediksi Produktivitas Pertanian | Wilayah: <b>{pilih_kab}</b> ({rentang_tahun[0]} – {rentang_tahun[1]})</p>
+</div>
+""", unsafe_allow_html=True)
 
 # ==============================================================================
 # NAVIGASI 4 TAHAP ANALITIK BISNIS
 # ==============================================================================
 tab1, tab2, tab3, tab4 = st.tabs([
-    "1️⃣ Descriptive Analytics",
+    "1️⃣ Descriptive & Peta Spasial",
     "2️⃣ Diagnostic Analytics",
-    "3️⃣ Predictive Analytics",
+    "3️⃣ Predictive & Simulator",
     "4️⃣ Cognitive Analytics (DSS)"
 ])
 
 # ------------------------------------------------------------------------------
-# TAB 1: DESCRIPTIVE ANALYTICS
+# TAB 1: DESCRIPTIVE ANALYTICS + PETA INTERAKTIF ACEH
 # ------------------------------------------------------------------------------
 with tab1:
-    st.subheader("Ringkasan Kinerja & Tren Lahan Pertanian (What Happened?)")
-    
-    # Agregasi per tahun untuk menghitung KPI & Delta
     df_tahunan = df_filtered.groupby("Tahun", as_index=False).agg({
         "Luas_Baku_Sawah_Ha": "sum",
         "Produksi_Padi_Ton": "sum",
         "Produktivitas_Ku_Ha": "mean",
         "Indeks_Pertanaman": "mean"
     }).sort_values("Tahun")
-    
+
     tahun_akhir = df_tahunan.iloc[-1]
     tahun_awal = df_tahunan.iloc[0]
-    
+
     delta_lahan = ((tahun_akhir["Luas_Baku_Sawah_Ha"] - tahun_awal["Luas_Baku_Sawah_Ha"]) / tahun_awal["Luas_Baku_Sawah_Ha"]) * 100
     delta_produksi = ((tahun_akhir["Produksi_Padi_Ton"] - tahun_awal["Produksi_Padi_Ton"]) / tahun_awal["Produksi_Padi_Ton"]) * 100
     delta_prod_ha = tahun_akhir["Produktivitas_Ku_Ha"] - tahun_awal["Produktivitas_Ku_Ha"]
@@ -173,18 +245,64 @@ with tab1:
         "Target Optimal: 2.00x"
     )
 
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # PETA INTERAKTIF SEBARAN PERTANIAN ACEH
+    st.subheader("🗺️ Peta Interaktif Sebaran Luas Sawah & Produktivitas Provinsi Aceh")
+    st.caption("Ukuran lingkaran menunjukkan Luas Baku Sawah (Ha), sedangkan warna menunjukkan tingkat Produktivitas Padi (Ku/Ha). Arahkan kursor atau zoom pada kabupaten.")
+
+    df_peta = df_filtered[df_filtered["Tahun"] == rentang_tahun[1]].copy()
+    center_lat = df_peta["Latitude"].mean()
+    center_lon = df_peta["Longitude"].mean()
+    zoom_level = 6.7 if pilih_kab == "Seluruh Aceh (23 Kab/Kota)" else 8.8
+
+    fig_map = px.scatter_mapbox(
+        df_peta,
+        lat="Latitude",
+        lon="Longitude",
+        size="Luas_Baku_Sawah_Ha",
+        color="Produktivitas_Ku_Ha",
+        hover_name="Kabupaten_Kota",
+        hover_data={
+            "Latitude": False,
+            "Longitude": False,
+            "Luas_Baku_Sawah_Ha": ":,.0f",
+            "Produksi_Padi_Ton": ":,.0f",
+            "Produktivitas_Ku_Ha": ":.2f",
+            "Indeks_Pertanaman": ":.2f",
+            "Curah_Hujan_mm": ":.0f"
+        },
+        color_continuous_scale="YlGn",
+        size_max=34,
+        zoom=zoom_level,
+        center={"lat": center_lat, "lon": center_lon},
+        mapbox_style="carto-positron",
+        labels={
+            "Luas_Baku_Sawah_Ha": "Luas Sawah (Ha)",
+            "Produksi_Padi_Ton": "Produksi (Ton)",
+            "Produktivitas_Ku_Ha": "Produktivitas (Ku/Ha)",
+            "Indeks_Pertanaman": "Indeks Tanam (IP)",
+            "Curah_Hujan_mm": "Curah Hujan (mm)"
+        }
+    )
+    fig_map.update_layout(
+        margin={"r": 0, "t": 10, "l": 0, "b": 0},
+        height=440,
+        coloraxis_colorbar=dict(title="Ku/Ha")
+    )
+    st.plotly_chart(fig_map, use_container_width=True)
+
     st.markdown("---")
     col_g1, col_g2 = st.columns([1.3, 1])
 
     with col_g1:
-        # Dual-Axis Chart: Luas Lahan vs Produksi Padi
         fig_trend = go.Figure()
         fig_trend.add_trace(go.Bar(
             x=df_tahunan["Tahun"],
             y=df_tahunan["Luas_Baku_Sawah_Ha"],
             name="Luas Baku Sawah (Ha)",
-            marker_color="#2E8B57",
-            opacity=0.75
+            marker_color="#16A34A",
+            opacity=0.8
         ))
         fig_trend.add_trace(go.Scatter(
             x=df_tahunan["Tahun"],
@@ -192,19 +310,20 @@ with tab1:
             name="Produksi Padi (Ton)",
             yaxis="y2",
             mode="lines+markers",
-            line=dict(color="#D97706", width=3)
+            line=dict(color="#D97706", width=3.5),
+            marker=dict(size=8)
         ))
         fig_trend.update_layout(
             title="Tren Perubahan Luas Sawah vs. Produksi Padi",
-            yaxis=dict(title="Luas Sawah (Ha)"),
-            yaxis2=dict(title="Produksi Padi (Ton)", overlaying="y", side="right"),
-            legend=dict(orientation="h", y=1.12),
+            yaxis=dict(title="Luas Sawah (Ha)", showgrid=False),
+            yaxis2=dict(title="Produksi Padi (Ton)", overlaying="y", side="right", showgrid=False),
+            legend=dict(orientation="h", y=1.15),
+            plot_bgcolor="rgba(0,0,0,0)",
             height=400
         )
         st.plotly_chart(fig_trend, use_container_width=True)
 
     with col_g2:
-        # Top Kabupaten Lumbung Padi
         df_kab_rank = df_filtered.groupby("Kabupaten_Kota", as_index=False)["Produksi_Padi_Ton"].mean()
         df_kab_rank = df_kab_rank.sort_values("Produksi_Padi_Ton", ascending=True).tail(10)
         fig_bar = px.bar(
@@ -212,26 +331,25 @@ with tab1:
             x="Produksi_Padi_Ton",
             y="Kabupaten_Kota",
             orientation="h",
-            title="Top Lumbung Padi (Rata-rata Produksi Ton)",
+            title="Top 10 Lumbung Padi Aceh (Rata-rata Ton)",
             color="Produksi_Padi_Ton",
-            color_continuous_scale="YlGn"
+            color_continuous_scale="Greens"
         )
-        fig_bar.update_layout(height=400, showlegend=False)
+        fig_bar.update_layout(height=400, showlegend=False, plot_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_bar, use_container_width=True)
 
     with st.expander("📋 Lihat Tabel Statistik Deskriptif & Data Terintegrasi"):
-        st.dataframe(df_filtered.describe().T, use_container_width=True)
-        st.dataframe(df_filtered, use_container_width=True)
+        st.dataframe(df_filtered.drop(columns=["Latitude", "Longitude"]).describe().T, use_container_width=True)
+        st.dataframe(df_filtered.drop(columns=["Latitude", "Longitude"]), use_container_width=True)
 
 # ------------------------------------------------------------------------------
 # TAB 2: DIAGNOSTIC ANALYTICS
 # ------------------------------------------------------------------------------
 with tab2:
     st.subheader("Analisis Faktor Penyebab & Korelasi (Why Did It Happen?)")
-    
+
     d1, d2 = st.columns(2)
     with d1:
-        # Heatmap Korelasi
         num_cols = [
             "Luas_Baku_Sawah_Ha", "Indeks_Pertanaman",
             "Curah_Hujan_mm", "Suhu_Rata2_C",
@@ -248,7 +366,6 @@ with tab2:
         st.plotly_chart(fig_corr, use_container_width=True)
 
     with d2:
-        # Scatter Plot: Indeks Pertanaman vs Produktivitas dengan warna Curah Hujan
         fig_scat = px.scatter(
             df_filtered,
             x="Indeks_Pertanaman",
@@ -260,9 +377,9 @@ with tab2:
             title="Pengaruh Indeks Pertanaman & Curah Hujan terhadap Produktivitas",
             color_continuous_scale="Viridis"
         )
+        fig_scat.update_layout(plot_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_scat, use_container_width=True)
 
-    # Analisis Perbandingan Laju Alih Fungsi Lahan antar Kabupaten
     df_awal_all = df[df["Tahun"] == tahun_min].set_index("Kabupaten_Kota")["Luas_Baku_Sawah_Ha"]
     df_akhir_all = df[df["Tahun"] == tahun_max].set_index("Kabupaten_Kota")["Luas_Baku_Sawah_Ha"]
     perubahan_lahan = (((df_akhir_all - df_awal_all) / df_awal_all) * 100).reset_index()
@@ -277,9 +394,9 @@ with tab2:
         color_continuous_scale="RdYlGn",
         title=f"Persentase Perubahan Luas Baku Sawah per Kabupaten ({tahun_min} vs {tahun_max})"
     )
+    fig_alih.update_layout(plot_bgcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig_alih, use_container_width=True)
 
-    # Kotak Insight Diagnostik Otomatis
     kab_kritis = perubahan_lahan.iloc[0]
     st.warning(
         f"**💡 Temuan Diagnostik Utama:**\n"
@@ -293,7 +410,6 @@ with tab2:
 with tab3:
     st.subheader("Pemodelan Prediksi Produktivitas & Simulator Kebijakan (What Will Happen?)")
 
-    # Training Model Random Forest Regressor
     features = ["Luas_Baku_Sawah_Ha", "Indeks_Pertanaman", "Curah_Hujan_mm", "Suhu_Rata2_C"]
     target = "Produktivitas_Ku_Ha"
 
@@ -305,7 +421,6 @@ with tab3:
     model_rf.fit(X_train, y_train)
     y_pred = model_rf.predict(X_test)
 
-    # Metrik Evaluasi Model
     r2 = r2_score(y_test, y_pred)
     mae = mean_absolute_error(y_test, y_pred)
     rmse = np.sqrt(mean_squared_error(y_test, y_pred))
@@ -319,22 +434,22 @@ with tab3:
     col_p1, col_p2 = st.columns([1.1, 1])
 
     with col_p1:
-        # Grafik Actual vs Predicted
         df_eval = pd.DataFrame({"Aktual (Ku/Ha)": y_test, "Prediksi Model (Ku/Ha)": y_pred})
         fig_eval = px.scatter(
             df_eval,
             x="Aktual (Ku/Ha)",
             y="Prediksi Model (Ku/Ha)",
-            title="Validasi Model: Nilai Aktual BPS vs Prediksi Machine Learning"
+            title="Validasi Model: Nilai Aktual BPS vs Prediksi Machine Learning",
+            color_discrete_sequence=["#166534"]
         )
         fig_eval.add_shape(
             type="line", line=dict(dash="dash", color="red"),
             x0=y.min(), y0=y.min(), x1=y.max(), y1=y.max()
         )
+        fig_eval.update_layout(plot_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_eval, use_container_width=True)
 
     with col_p2:
-        # Feature Importance
         fi_df = pd.DataFrame({
             "Variabel": features,
             "Tingkat Pengaruh": model_rf.feature_importances_
@@ -346,8 +461,9 @@ with tab3:
             orientation="h",
             title="Faktor Paling Berpengaruh terhadap Produktivitas",
             color="Tingkat Pengaruh",
-            color_continuous_scale="Blues"
+            color_continuous_scale="Greens"
         )
+        fig_fi.update_layout(plot_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(fig_fi, use_container_width=True)
 
     st.markdown("---")
@@ -356,7 +472,6 @@ with tab3:
 
     sim1, sim2 = st.columns(2)
     with sim1:
-        # Ambil nilai baseline dari filter kabupaten saat ini
         base_luas = float(df_filtered[df_filtered["Tahun"] == rentang_tahun[1]]["Luas_Baku_Sawah_Ha"].sum())
         base_ip = float(df_filtered[df_filtered["Tahun"] == rentang_tahun[1]]["Indeks_Pertanaman"].mean())
         base_hujan = float(df_filtered[df_filtered["Tahun"] == rentang_tahun[1]]["Curah_Hujan_mm"].mean())
@@ -399,7 +514,6 @@ with tab4:
         "tren alih fungsi lahan, indeks pertanaman SIMOTANDI, dan anomali cuaca BMKG untuk menghasilkan **rencana aksi kebijakan**."
     )
 
-    # Evaluasi setiap kabupaten pada tahun terbaru
     df_latest = df[df["Tahun"] == tahun_max].copy()
     df_latest = df_latest.merge(perubahan_lahan, on="Kabupaten_Kota")
 
