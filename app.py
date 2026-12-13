@@ -124,51 +124,12 @@ KABUPATEN_ACEH_MASTER = [
 
 @st.cache_data
 def load_integrated_data():
-    np.random.seed(42)
-    tahun_list = list(range(2019, 2026))
-    records = []
-
-    for kab, kode_bps, kab_geo, luas_awal, ip_dasar, lat, lon, _, _ in KABUPATEN_ACEH_MASTER:
-        laju_alih_fungsi = np.random.uniform(-0.025, 0.003)
-        luas_sekarang = luas_awal
-
-        for idx, thn in enumerate(tahun_list):
-            if idx > 0:
-                luas_sekarang = luas_sekarang * (1 + laju_alih_fungsi + np.random.normal(0, 0.004))
-
-            indeks_pertanaman = np.clip(ip_dasar + np.random.normal(0, 0.08), 1.1, 2.5)
-            luas_tanam_simotandi = luas_sekarang * indeks_pertanaman
-
-            curah_hujan = np.clip(np.random.normal(2100, 350), 1200, 3200)
-            suhu_rata2 = np.clip(np.random.normal(27.2, 0.7), 24.5, 29.5)
-
-            efek_hujan = -0.000015 * ((curah_hujan - 2200) ** 2)
-            efek_suhu = -1.2 * abs(suhu_rata2 - 26.8)
-            produktivitas_ku_ha = np.clip(
-                46 + (indeks_pertanaman * 6.5) + efek_hujan + efek_suhu + np.random.normal(0, 1.5),
-                35.0, 68.0
-            )
-
-            luas_panen = luas_tanam_simotandi * np.random.uniform(0.92, 0.98)
-            produksi_ton = (luas_panen * produktivitas_ku_ha) / 10.0
-
-            records.append({
-                "Tahun": thn,
-                "Kabupaten_Kota": kab,
-                "Kode_BPS": kode_bps,
-                "Kab_Geo": kab_geo,
-                "Latitude": lat,
-                "Longitude": lon,
-                "Luas_Baku_Sawah_Ha": round(luas_sekarang, 1),
-                "Indeks_Pertanaman": round(indeks_pertanaman, 2),
-                "Luas_Panen_Ha": round(luas_panen, 1),
-                "Produktivitas_Ku_Ha": round(produktivitas_ku_ha, 2),
-                "Produksi_Padi_Ton": round(produksi_ton, 1),
-                "Curah_Hujan_mm": round(curah_hujan, 1),
-                "Suhu_Rata2_C": round(suhu_rata2, 2)
-            })
-
-    return pd.DataFrame(records)
+    df_real = pd.read_csv("data_pertanian_aceh_v2.csv")
+    df_master = pd.DataFrame(
+        KABUPATEN_ACEH_MASTER,
+        columns=["Kabupaten_Kota", "Kode_BPS", "Kab_Geo", "luas_awal", "ip_dasar", "Latitude", "Longitude", "d_lat", "d_lon"]
+    )[["Kabupaten_Kota", "Kode_BPS", "Kab_Geo", "Latitude", "Longitude"]]
+    return pd.merge(df_real, df_master, on="Kabupaten_Kota", how="left")
 
 @st.cache_data
 def get_aceh_polygons():
